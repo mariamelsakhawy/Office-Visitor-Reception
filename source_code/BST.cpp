@@ -1,103 +1,218 @@
 #include <iostream>
+#include <sstream>
 #include <string>
 using namespace std;
 
-struct Node {
+struct bstNode {
     int data;
     string name;
-    struct Node* left, * right;
+    bstNode* left;
+    bstNode* right;
 
-    Node(int data, string name) {
-        this->data = data;
-        this->name = name;
-        left = right = NULL;
-    }
+    bstNode(int id, string n) : data(id), name(n), left(NULL), right(NULL) {}
 };
 
+int readNumber() {
+    string line;
+    int num;
+    while (true) {
+        if (!getline(cin, line))
+            return 0;
+        stringstream ss(line);
+        if (ss >> num) {
+            ss >> ws;
+            if (ss.eof())
+                return num;
+        }
+        cout << "Please enter a valid number: ";
+    }
+}
 
-Node* insert(Node* root, int id, string name) {
+string readName() {
+    string name;
+    while (true) {
+        getline(cin, name);
+        if (!name.empty())
+            return name;
+        cout << "Name cannot be empty. Enter name: ";
+    }
+}
 
-    if (root == nullptr)
-        return new Node(id, name);
-
+bstNode* insert(bstNode* root, int id, const string& name, bool& added) {
+    if (root == NULL) {
+        added = true;
+        return new bstNode(id, name);
+    }
     if (id < root->data)
-        root->left = insert(root->left, id, name);
-
+        root->left = insert(root->left, id, name, added);
     else if (id > root->data)
-        root->right = insert(root->right, id, name);
-
+        root->right = insert(root->right, id, name, added);
     else
-        cout << "This ID already exists!" << endl;
-
+        added = false;
     return root;
 }
 
-Node* search(Node* root, int id) {
-    if (root == nullptr) return nullptr;
-
-    if (root->data == id) return root;
-
+bstNode* search(bstNode* root, int id) {
+    if (root == NULL || root->data == id)
+        return root;
     if (id > root->data)
         return search(root->right, id);
-
-    else
-        return search(root->left, id);
+    return search(root->left, id);
 }
 
-void inorder(Node* node) {
+bstNode* findMin(bstNode* bstnode) {
+    while (bstnode->left != NULL)
+        bstnode = bstnode->left;
+    return bstnode;
+}
+
+bstNode* deleteNode(bstNode* root, int id, bool& deleted) {
+    if (root == NULL) {
+        deleted = false;
+        return NULL;
+    }
+    if (id < root->data) {
+        root->left = deleteNode(root->left, id, deleted);
+    }
+    else if (id > root->data) {
+        root->right = deleteNode(root->right, id, deleted);
+    }
+    else {
+        deleted = true;
+        if (root->left == NULL) {
+            bstNode* temp = root->right;
+            delete root;
+            return temp;
+        }
+        if (root->right == NULL) {
+            bstNode* temp = root->left;
+            delete root;
+            return temp;
+        }
+        bstNode* successor = findMin(root->right);
+        root->data = successor->data;
+        root->name = successor->name;
+        bool dummy;
+        root->right = deleteNode(root->right, successor->data, dummy);
+    }
+    return root;
+}
+
+void inorder(bstNode* node) {
     if (node == NULL)
         return;
-
     inorder(node->left);
     cout << node->data << " (" << node->name << ")  ";
     inorder(node->right);
 }
 
+void preorder(bstNode* bstnode) {
+    if (bstnode == NULL)
+        return;
+    cout << bstnode->data << " (" << bstnode->name << ")  ";
+    preorder(bstnode->left);
+    preorder(bstnode->right);
+}
+
+void destroyTree(bstNode* node) {
+    if (node == NULL)
+        return;
+    destroyTree(node->left);
+    destroyTree(node->right);
+    delete node;
+}
+
 int main() {
-    Node* root = nullptr;
+    bstNode* root = NULL;
     int choice;
 
     do {
-        cout << "1. Add visitor" << endl;
-        cout << "2. Search visitor by ID" << endl;
-        cout << "3. Show all visitors (Inorder)" << endl;
-        cout << "0. Exit" << endl;
-        cout << "Choice: ";
-        cin >> choice;
+        cout << "\n--- Visitor BST Menu ---\n"
+            << "1. Add visitor\n"
+            << "2. Search visitor by ID\n"
+            << "3. Delete visitor\n"
+            << "4. Show all visitors (Inorder)\n"
+            << "5. Show tree (Preorder)\n"
+            << "0. Exit\n"
+            << "Choice: ";
+        choice = readNumber();
 
-        if (choice == 1) {
-            int id;
-            string name, lastName;
-
+        switch (choice) {
+        case 1: {
             cout << "Enter visitor ID: ";
-            cin >> id;
-            cout << "Enter visitor first name: ";
-            cin >> name;
-            cout << "Enter visitor last name: ";
-            cin >> lastName;
-            name = name + " " + lastName;
-            root = insert(root, id, name);
-        }
-
-        else if (choice == 2) {
-            int id;
-            cout << "Enter visitor ID to search: ";
-            cin >> id;
-
-            Node* result = search(root, id);
-            if (result != nullptr)
-                cout << "Found: " << result->name << endl;
-
+            int id = readNumber();
+            if (id <= 0) {
+                cout << "ID must be positive.\n";
+                break;
+            }
+            cout << "Enter visitor name: ";
+            string name = readName();
+            bool added;
+            root = insert(root, id, name, added);
+            if (added)
+                cout << "Visitor added successfully.\n";
             else
-                cout << "Not found" << endl;
+                cout << "This ID already exists!\n";
+            break;
         }
-
-        else if (choice == 3) {
-            cout << "Inorder Traversal: ";
-            inorder(root);
-            cout << endl;
+        case 2: {
+            if (root == NULL) {
+                cout << "The tree is empty.\n";
+                break;
+            }
+            cout << "Enter visitor ID to search: ";
+            int id = readNumber();
+            bstNode* result = search(root, id);
+            if (result != NULL)
+                cout << "Found: " << result->name << "\n";
+            else
+                cout << "Not found\n";
+            break;
+        }
+        case 3: {
+            if (root == NULL) {
+                cout << "The tree is empty.\n";
+                break;
+            }
+            cout << "Enter visitor ID to delete: ";
+            int id = readNumber();
+            bool deleted;
+            root = deleteNode(root, id, deleted);
+            if (deleted)
+                cout << "Visitor deleted.\n";
+            else
+                cout << "Visitor not found.\n";
+            break;
+        }
+        case 4:
+            if (root == NULL) {
+                cout << "The tree is empty.\n";
+            }
+            else {
+                cout << "Inorder Traversal: ";
+                inorder(root);
+                cout << "\n";
+            }
+            break;
+        case 5:
+            if (root == NULL) {
+                cout << "The tree is empty.\n";
+            }
+            else {
+                cout << "Preorder Traversal: ";
+                preorder(root);
+                cout << "\n";
+            }
+            break;
+        case 0:
+            cout << "Goodbye.\n";
+            break;
+        default:
+            cout << "Invalid choice! Please try again.\n";
         }
     } while (choice != 0);
 
+    destroyTree(root);
     return 0;
 }
+
