@@ -1,14 +1,16 @@
 #include <iostream>
+#include <sstream>
 #include <string>
 using namespace std;
 
 struct CHECKOUTTIME
 {
+    int visitorID;
     string name;
-    string checkoutTime;
+    double checkoutTime;
 };
 
-#define MAX_SIZE  100
+const int MAX_SIZE = 100;
 
 class Checkout {
 private:
@@ -24,82 +26,154 @@ public:
         return top == -1;
     }
 
-    void push(string name, string checkoutTime) {
-        if (isFull()) {
-            return;
+    bool exists(int id) {
+        for (int i = 0; i <= top; i++) {
+            if (checkout[i].visitorID == id)
+                return true;
         }
-        else {
-            top++;
-            checkout[top].name = name;
-            checkout[top].checkoutTime = checkoutTime;
-        }
+        return false;
     }
 
-    void pop() {
-        if (isEmpty()) {
-            return;
-        }
-        else {
-            top--;
-        }
+    bool push(int visitorID, string name, double checkoutTime) {
+        if (isFull() || exists(visitorID) || checkoutTime <= 0)
+            return false;
+        top++;
+        checkout[top].visitorID = visitorID;
+        checkout[top].name = name;
+        checkout[top].checkoutTime = checkoutTime;
+        return true;
     }
 
-    void peek()
-    {
+    bool pop(CHECKOUTTIME& removed) {
         if (isEmpty())
-        {
-            cout << "Stack Is Empty";
+            return false;
+        removed = checkout[top];
+        top--;
+        return true;
+    }
+
+    void peek() {
+        if (isEmpty()) {
+            cout << "Stack is empty.\n";
             return;
         }
-
-        cout << "Name: " + checkout[top].name <<
-            "\nCheckoutTime : " << checkout[top].checkoutTime;
+        cout << "ID: " << checkout[top].visitorID << endl;
+        cout << "Name: " << checkout[top].name << endl;
+        cout << "Checkout time: " << checkout[top].checkoutTime << endl;
     }
+
     int size() {
         return top + 1;
     }
-    void disPlay() {
+
+    void display() {
         if (isEmpty()) {
-            cout << "  Stack Is Empty " << endl;
+            cout << "Stack is empty.\n";
             return;
-
         }
-
+        cout << "Recent checkouts (newest first):\n";
         for (int i = top; i >= 0; i--) {
-            cout << "Name : " << checkout[i].name << endl << "CheckoutTime : " << checkout[i].checkoutTime << endl;
+            cout << "ID: " << checkout[i].visitorID
+                 << " | Name: " << checkout[i].name
+                 << " | Checkout time: " << checkout[i].checkoutTime << endl;
         }
-
     }
 };
 
+int readNumber() {
+    string line;
+    int num;
+    while (true) {
+        if (!getline(cin, line))
+            return 0;
+        stringstream ss(line);
+        if (ss >> num) {
+            ss >> ws;
+            if (ss.eof())
+                return num;
+        }
+        cout << "Please enter a valid number: ";
+    }
+}
+
+double readDouble() {
+    string line;
+    double num;
+    while (true) {
+        if (!getline(cin, line))
+            return 0;
+        stringstream ss(line);
+        if (ss >> num) {
+            ss >> ws;
+            if (ss.eof())
+                return num;
+        }
+        cout << "Please enter a valid number: ";
+    }
+}
+
+string readText(const string& label) {
+    string text;
+    while (true) {
+        cout << label;
+        getline(cin, text);
+        if (!text.empty())
+            return text;
+        cout << "This field cannot be empty.\n";
+    }
+}
 
 int main() {
     Checkout c;
-
-    string name, checkouttime;
     int choice;
+
     do {
-        cout << "\n--- Stack Menu--\n";
+        cout << "\n--- Stack Menu ---\n";
         cout << "1. Push\n";
         cout << "2. Pop\n";
-        cout << "3. peek\n";
+        cout << "3. Peek\n";
         cout << "4. Check if stack is empty\n";
         cout << "5. Check if stack is full\n";
         cout << "6. Size of the stack\n";
         cout << "7. Display\n";
         cout << "8. Exit\n";
         cout << "Enter your choice: ";
-        cin >> choice;
-        switch (choice) {
-        case 1:
-            cout << "Enter name and checkout time: ";
-            cin >> name >> checkouttime;
-            c.push(name, checkouttime);
-            break;
-        case 2:
-            c.pop();
-            break;
+        choice = readNumber();
 
+        switch (choice) {
+        case 1: {
+            cout << "Enter visitor ID: ";
+            int id = readNumber();
+            if (id <= 0) {
+                cout << "ID must be positive.\n";
+                break;
+            }
+            if (c.exists(id)) {
+                cout << "This ID already exists. Duplicate IDs are not allowed.\n";
+                break;
+            }
+            string name = readText("Enter visitor name: ");
+            cout << "Enter checkout time: ";
+            double time = readDouble();
+            if (time <= 0) {
+                cout << "Checkout time must be greater than 0.\n";
+                break;
+            }
+            if (c.push(id, name, time))
+                cout << "Checkout recorded.\n";
+            else
+                cout << "Stack is full. Cannot add more records.\n";
+            break;
+        }
+        case 2: {
+            CHECKOUTTIME removed;
+            if (c.pop(removed))
+                cout << "Removed: " << removed.name << " (ID " << removed.visitorID
+                     << ", " << removed.checkoutTime << ")\n";
+            else
+                cout << "Stack is empty. Nothing to remove.\n";
+            break;
+        }
         case 3:
             c.peek();
             break;
@@ -113,22 +187,21 @@ int main() {
             if (c.isFull())
                 cout << "Stack is full.\n";
             else
-                cout << "Stack is not ful1.\n";
+                cout << "Stack is not full.\n";
             break;
         case 6:
-            cout << "Current size of stack:" << c.size();
+            cout << "Current size of stack: " << c.size() << "\n";
             break;
         case 7:
-            c.disPlay();
+            c.display();
             break;
         case 8:
             cout << "Exiting program.\n";
             break;
         default:
-            cout << "Invalid Choice! Please try again.\n";
+            cout << "Invalid choice! Please try again.\n";
         }
-        } while (choice  != 8);
+    } while (choice != 8);
 
-    
     return 0;
 }
