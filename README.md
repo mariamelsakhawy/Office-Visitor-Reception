@@ -8,7 +8,8 @@ A menu-driven C++ console application that manages visitors at an office recepti
 - Stack (array-based): recent visitor checkouts (LIFO)
 - Queue (linked nodes): visitors waiting for check-in (FIFO)
 - Linked List: meeting room records and booking
-- Binary Search Tree: visitor lookup by ID (in progress)
+- Binary Search Tree: visitor lookup, add and delete by ID
+- Insertion Sort: visitors displayed sorted by name
 
 All data structures are implemented manually (no STL containers).
 
@@ -20,13 +21,14 @@ All data structures are implemented manually (no STL containers).
 | Ahmed Saeed Moawad | 200091100 | Stack |
 | Wael Elsayed Mohamed | 200085536 | Queue |
 | Ahmed Khaled Kamal | 200091089 | BST |
-| Ahmed Mahmoud Abdelmaqsoud | 200070045 | Main menu , integration,testing |
+| Ahmed Mahmoud Abdelmaqsoud | 200070045 | Main menu, integration, testing |
 
 ## How to Compile and Run
-(To be completed after integration)
+g++ source_code/main.cpp -o reception
+./reception        (on Windows: reception.exe)
 
 ## Folder Structure
 - source_code/ : .cpp and .h files
-- report/ : project report and module reports
+- report/ : project report
 - screenshots/ : labeled execution screenshots
 - tests/ : test cases
