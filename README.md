@@ -24,11 +24,20 @@ All data structures are implemented manually (no STL containers).
 | Ahmed Mahmoud Abdelmaqsoud | 200070045 | Main menu, integration, testing |
 
 ## How to Compile and Run
+Compile `main.cpp` only. It includes `BST.cpp`, `checkout.cpp`, `linked_list.cpp` and `queue.cpp`, so keep them in the same folder.
+```bash
 g++ source_code/main.cpp -o reception
 ./reception        (on Windows: reception.exe)
+```
+
+## Notes
+- IDs must be positive and unique. Names can contain spaces.
+- Checkout time is a number such as `14.30`.
+- A visitor can be deleted only when not waiting and not checked in.
+- Data is kept in memory only and is lost when the program ends.
 
 ## Folder Structure
-- source_code/ : .cpp and .h files
+- source_code/ : .cpp files
 - report/ : project report
 - screenshots/ : labeled execution screenshots
 - tests/ : test cases
