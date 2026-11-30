@@ -1,0 +1,56 @@
+Office Visitor Reception System - Test Cases
+
+1. Add room
+   Input: 7 > 1, ID 101, Meeting Room A, capacity 10, then 5
+   Expected: Room is listed as available
+   Status: Passed
+
+2. Register visitor and duplicate ID
+   Input: 1, ID 1001, Ahmed Hassan; then 1, ID 1001 again
+   Expected: Added the first time, rejected the second time
+   Status: Passed
+
+3. Search visitor
+   Input: 4, ID 1001; then 4, ID 999
+   Expected: Found for 1001, Not found for 999
+   Status: Passed
+
+4. Check-in (queue order)
+   Input: register 1001 and 1002, then check-in twice (rooms 101, 102)
+   Expected: 1001 is checked in first, then 1002; both rooms become booked
+   Status: Passed
+
+5. Check-in with no visitor or no room
+   Input: 2 with empty queue; then register 1001 and 2 with no rooms
+   Expected: Both messages shown, the visitor stays in the queue
+   Status: Passed
+
+6. Checkout
+   Input: check-in 1001 to room 101, then 3, ID 1001, time 14.30; then 3, ID 1001 again
+   Expected: Checkout saved and room freed; a second checkout is rejected
+   Status: Passed
+
+7. Checkout history (LIFO)
+   Input: checkout 1001 then 1002, then 8
+   Expected: 1002 is shown first, then 1001
+   Status: Passed
+
+8. Booked room protection
+   Input: 7 > 2 and 7 > 8 on a room assigned to a visitor
+   Expected: Both actions are refused
+   Status: Passed
+
+9. Invalid input
+   Input: abc and 99 at the menu; abc and 12abc at the ID prompt; checkout time 14:30
+   Expected: Errors are shown, nothing is saved, no crash
+   Status: Passed
+
+10. Delete visitor
+   Input: 9 on a waiting visitor; then check-in, checkout, and 9 again
+   Expected: Refused while waiting; works after checkout
+   Status: Passed
+
+11. Sort visitors by name
+   Input: register Zed Ali (1001), bob Smith (1002), Ahmed Hassan (1003), alice K (1004); then 10
+   Expected: Ahmed Hassan, alice K, bob Smith, Zed Ali
+   Status: Passed
