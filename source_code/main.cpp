@@ -31,38 +31,8 @@
 #undef readNumber
 #undef main
 
-typedef Node bstNode;
-
 struct Stay { int visitorId, roomId; };
 struct Entry { int id; string name; };
-
-// delete a visitor from the BST
-bstNode* deleteNode(bstNode* root, int id) {
-    if (root == NULL) return NULL;
-    if (id < root->data) root->left = deleteNode(root->left, id);
-    else if (id > root->data) root->right = deleteNode(root->right, id);
-    else {
-        if (root->left == NULL || root->right == NULL) {
-            bstNode* child = root->left != NULL ? root->left : root->right;
-            delete root;
-            return child;
-        }
-        // two children: take the smallest node in the right subtree
-        bstNode* s = root->right;
-        while (s->left != NULL) s = s->left;
-        root->data = s->data;
-        root->name = s->name;
-        root->right = deleteNode(root->right, s->data);
-    }
-    return root;
-}
-
-void destroyTree(bstNode* node) {
-    if (node == NULL) return;
-    destroyTree(node->left);
-    destroyTree(node->right);
-    delete node;
-}
 
 bool inList(int a[], int n, int id) {
     for (int i = 0; i < n; i++)
@@ -78,6 +48,12 @@ bool validTime(const string& t) {
         if (i != c && !isdigit((unsigned char)t[i])) return false;
     int h = atoi(t.substr(0, c).c_str()), m = atoi(t.substr(c + 1).c_str());
     return h < 24 && m < 60;
+}
+
+// converts a valid HH:MM string to minutes since midnight
+int validMinutes(const string& t) {
+    size_t c = t.find(':');
+    return atoi(t.substr(0, c).c_str()) * 60 + atoi(t.substr(c + 1).c_str());
 }
 
 void quitOnEnd() {
@@ -269,6 +245,8 @@ int main() {
     bstNode* v;
     string name, lastName, checkoutTime;
     int outIds[MAX_SIZE], outCount = 0;
+    string outNames[MAX_SIZE], outTimes[MAX_SIZE];
+    bool flag;
 
     do {
         cout << "\n    Office Visitor Reception System    \n"
@@ -293,7 +271,7 @@ int main() {
                 if (inList(outIds, outCount, id)) { cout << "This ID is already in the checkout history.\n"; break; }
                 askText("Enter visitor first name: ", name);
                 askText("Enter visitor last name: ", lastName);
-                tree = insert(tree, id, name + " " + lastName);
+                tree = insert(tree, id, name + " " + lastName, flag);
                 waiting.enqueue(id);
                 break;
             case 2:
@@ -306,7 +284,9 @@ int main() {
                 rooms.display();
                 if (readNum("Enter room ID to assign: ", roomId) && rooms.bookRoom(roomId)) {
                     waiting.dequeue(id);
-                    stays[stayCount++] = {id, roomId};
+                    stays[stayCount].visitorId = id;
+                    stays[stayCount].roomId = roomId;
+                    stayCount++;
                     cout << v->name << " checked in to room " << roomId << ".\n";
                 }
                 break;
@@ -319,8 +299,13 @@ int main() {
                 if (history.isFull()) { cout << "Checkout history is full.\n"; break; }
                 askText("Enter checkout time (HH:MM): ", checkoutTime);
                 if (!validTime(checkoutTime)) { cout << "Invalid time, use HH:MM (e.g. 14:30).\n"; break; }
-                history.push(v->name, checkoutTime);
-                outIds[outCount++] = id;
+                // checkout.cpp stores the time as a double, so we pass minutes since midnight (+1 so it is never 0)
+                // the HH:MM text itself is kept in outTimes for display
+                if (!history.push(id, v->name, validMinutes(checkoutTime) + 1)) { cout << "Could not record checkout.\n"; break; }
+                outIds[outCount] = id;
+                outNames[outCount] = v->name;
+                outTimes[outCount] = checkoutTime;
+                outCount++;
                 cout << v->name << " checked out at " << checkoutTime << "\n";
                 rooms.releaseRoom(stays[idx].roomId);
                 stays[idx] = stays[--stayCount];
@@ -345,14 +330,18 @@ int main() {
                 roomMenu(rooms, stays, stayCount);
                 break;
             case 8:
-                history.disPlay();
+                if (outCount == 0) { cout << "Stack is empty.\n"; break; }
+                cout << "Recent checkouts (newest first):\n";
+                for (int i = outCount - 1; i >= 0; i--)
+                    cout << "ID: " << outIds[i] << " | Name: " << outNames[i]
+                         << " | Checkout time: " << outTimes[i] << endl;
                 break;
             case 9:
                 if (!readNum("Enter visitor ID to delete: ", id)) break;
                 if (search(tree, id) == NULL) { cout << "Visitor not found.\n"; break; }
                 if (waiting.contains(id)) { cout << "Cannot delete a visitor who is waiting in the queue.\n"; break; }
                 if (findStay(stays, stayCount, id, false) != -1) { cout << "Cannot delete a visitor who is currently checked in. Use Checkout first.\n"; break; }
-                tree = deleteNode(tree, id);
+                tree = deleteNode(tree, id, flag);
                 cout << "Visitor deleted.\n";
                 break;
             case 10:
