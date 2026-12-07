@@ -4,7 +4,6 @@
 
 using namespace std;
 
-// Queue Node
 struct QueueNode {
     int visitorID;
     QueueNode* next;
@@ -107,7 +106,6 @@ public:
     }
 };
 
-// safely read integer input
 int readNumber() {
     string line;
     int num;
